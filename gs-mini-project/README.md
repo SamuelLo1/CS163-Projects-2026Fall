@@ -1,3 +1,5 @@
+test
+
 # Mini Project: 3D Gaussian Splatting
 
 In this project you will explore 3D Gaussian Splatting (3DGS), which allows you to convert images into 3D scenes you can view from any angle, and test your own ideas for improving on baseline implementations. You are encouraged to be creative, especially in Part 4, and you may use coding agents (see the rules in Section 4).
@@ -17,12 +19,12 @@ Suppose you have photos of a place and you know where each photo was taken from.
 
 Each Gaussian <i>i</i> has a few parameters:
 
-| what | symbol | numbers | in our code (`gsmini/gs.py`) |
-|---|---|---|---|
-| position | <i>μ</i><sub>i</sub> | 3 | `means` |
-| size and orientation | scale <i>s</i><sub>i</sub>, rotation <i>q</i><sub>i</sub> | 3 + 4 | `scales` (stored as a logarithm), `quats` (a unit quaternion) |
-| opacity | <i>o</i><sub>i</sub> in (0, 1) | 1 | `opacities` (stored as a logit) |
-| colour | spherical-harmonic (SH) coefficients | 3 × (<i>L</i>+1)<sup>2</sup> | `sh0` (the constant part), `shN` |
+| what                 | symbol                                                    | numbers                      | in our code (`gsmini/gs.py`)                                  |
+| -------------------- | --------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------- |
+| position             | <i>μ</i><sub>i</sub>                                      | 3                            | `means`                                                       |
+| size and orientation | scale <i>s</i><sub>i</sub>, rotation <i>q</i><sub>i</sub> | 3 + 4                        | `scales` (stored as a logarithm), `quats` (a unit quaternion) |
+| opacity              | <i>o</i><sub>i</sub> in (0, 1)                            | 1                            | `opacities` (stored as a logit)                               |
+| colour               | spherical-harmonic (SH) coefficients                      | 3 × (<i>L</i>+1)<sup>2</sup> | `sh0` (the constant part), `shN`                              |
 
 The scale and rotation define a 3D covariance <i>Σ</i> = <i>R S S</i><sup>T</sup> <i>R</i><sup>T</sup>, where <i>S</i> = diag(<i>s</i>) and <i>R</i> is the rotation matrix of <i>q</i>. The Gaussian is a soft ellipsoid centred at <i>μ</i>. Many tiny, flat Gaussians lying on a surface look like a surface.
 
@@ -111,12 +113,13 @@ The easiest way to do this project is to use Google Colab, but that's not requir
 1. Upload the folder `gs-mini-project` to your Google Drive.
 2. Upload the data files (`part1.tar.gz` to `part4.tar.gz`) to the folder `gs-mini-project` in your Google Drive, so that it looks like this (change `DRIVE` in the first code cell if you use another folder name):
 
-   | file | what it is | size |
-   |---|---|---|
-   | `gs.ipynb` | the notebook |   |
-   | `code/` (a folder) | the code | 0.1 MB |
-   | `gsplat-1.5.3-cp312-cp312-linux_x86_64.whl` | gsplat, precompiled for Colab runtime 2026.07 | 20 MB |
-   | `part1.tar.gz`, `part2.tar.gz`, `part3.tar.gz`, `part4.tar.gz` | the data of each part | 194, 81, 205, 95 MB |
+   | file                                                           | what it is                                    | size                |
+   | -------------------------------------------------------------- | --------------------------------------------- | ------------------- |
+   | `gs.ipynb`                                                     | the notebook                                  |                     |
+   | `code/` (a folder)                                             | the code                                      | 0.1 MB              |
+   | `gsplat-1.5.3-cp312-cp312-linux_x86_64.whl`                    | gsplat, precompiled for Colab runtime 2026.07 | 20 MB               |
+   | `part1.tar.gz`, `part2.tar.gz`, `part3.tar.gz`, `part4.tar.gz` | the data of each part                         | 194, 81, 205, 95 MB |
+
 3. Open `gs.ipynb` from there in Colab.
 4. Runtime → Change runtime type → <b>T4 GPU</b> (an A100 could also work) and, under <b>Runtime version, choose 2026.07</b>. This matches the precompiled gsplat, so you do not wait for a long compile.
 5. Run the cells of `gs.ipynb` from top to bottom.
@@ -210,6 +213,7 @@ Get started: install everything and train your first 3D Gaussian splatting model
    ```
    python part1/train.py --out runs/p1_base
    ```
+
 4. Render a fly-through video of your model:
 
    ```
@@ -243,9 +247,9 @@ A monocular depth network predicts a dense, sharp depth map for a single image, 
    ```
 
    It is the L1 difference between the rendered inverse depth and the aligned map, averaged over the pixels where `mask` is true. `render_depth` is the accumulated depth of Section 1.2, so you divide it by `alpha` to get the depth of the visible surface, and invert that to get the inverse depth. There are several divisions in this function; clamping (`tensor.clamp(min=...)`) avoids dividing by 0. The same file has two functions that are provided; read them, because they produce the aligned map that your loss compares against:
-
    - `fit_scale_shift(pred, target, iters=3)`: a robust least-squares fit <i>target</i> ≈ <i>a</i> · <i>pred</i> + <i>b</i>: after each fit it drops the worst 20% of the residuals and fits again.
    - `align_depth_to_sparse(disp, xy, z)`: fits the network's \[H, W\] output `disp` to the inverse depth 1/<i>z</i> of the sparse points visible in this view (pixel coordinates `xy` \[M, 2\], depths `z` \[M\]) and returns the aligned \[H, W\] map, <i>a</i> · `disp` + <i>b</i>, an inverse depth in the units of the reconstruction. The fit is done in inverse depth, where the network's error is closest to an affine transform. It returns `None` if fewer than 8 usable points remain.
+
 2. Train the baseline and the depth-prior run. `part2/train.py` aligns the network's maps once at the start (it reports `aligned depth for 8/12 views`; the other four views have too few sparse points and get no depth loss) and then adds your loss to the photometric loss with the weight `--w` (default 1.0), which decays to 10% over the training:
 
    ```
@@ -293,11 +297,13 @@ You need to run at least three different experiments (besides the baseline), eac
    ```
    python part3/train.py --out runs/p3_base
    ```
+
 2. <b>Try different settings.</b> Change the settings above, alone or together, train, and compare each run with the baseline on `val_offtraj`. Each flag takes a value, and every run needs its own `--out` name:
 
    ```
    python part3/train.py --refine-every 500 --out runs/p3_try1
    ```
+
 3. <b>Your best run.</b> Write it to `runs/p3_best`, with whatever flags you found:
 
    ```
@@ -334,6 +340,7 @@ A delivery robot drove the same sidewalk route twice. From the first drive (a fr
    ```
    python part4/train.py --out runs/p4_base
    ```
+
 2. <b>Improve it.</b> Use the training photos and the LiDAR scans of drive 1 however you like. You may change anything in `part4/` (edit `train.py` or add your own files). Some ideas you could try are a sky map, a better initialisation, depth supervision, correction for image signal processing, or generative methods such as Difix3D+. You may use only the training frames and the LiDAR of drive 1, not the second drive. `part4/train.py` can start from initial Gaussians of your own: `--init file --init-file my_init.npz` loads an `.npz` file with `xyz` \[N, 3\] (world frame, metres) and `rgb` \[N, 3\] (uint8). Write your final run to `runs/p4_mine`:
 
    ```
@@ -350,12 +357,12 @@ python part4/check_goal.py --mine runs/p4_mine
 
 ## 9. Grading and submission
 
-| part | points | requirements |
-|---|---|---|
-| Part&nbsp;1 | 10 | You ran the baseline: `check_setup.py` passes and the baseline trains. |
-| Part&nbsp;2 | 25 | `check_losses.py` passes, and the depth prior improves on the baseline by at least 1.0 dB PSNR (Section 6). |
-| Part&nbsp;3 | 30 | Your best run is at least +0.75 dB PSNR above the baseline on `val_offtraj` (`check_goal.py`, Section 7). |
-| Part&nbsp;4 | 35 | Your model reaches an LPIPS of at most 0.58 on the second drive (`check_goal.py`; lower is better), and you explain the approach you came up with. |
+| part        | points | requirements                                                                                                                                       |
+| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Part&nbsp;1 | 10     | You ran the baseline: `check_setup.py` passes and the baseline trains.                                                                             |
+| Part&nbsp;2 | 25     | `check_losses.py` passes, and the depth prior improves on the baseline by at least 1.0 dB PSNR (Section 6).                                        |
+| Part&nbsp;3 | 30     | Your best run is at least +0.75 dB PSNR above the baseline on `val_offtraj` (`check_goal.py`, Section 7).                                          |
+| Part&nbsp;4 | 35     | Your model reaches an LPIPS of at most 0.58 on the second drive (`check_goal.py`; lower is better), and you explain the approach you came up with. |
 
 Your report has to include all the experiments you ran in each part and the result of each. For Part 4 it also has to explain the approach you came up with: what you did and why.
 
@@ -374,16 +381,16 @@ Submit one zip file named `gs.zip` on Bruin Learn by <b>December 11th</b> contai
 
 ## 10. Troubleshooting
 
-| problem | remedy |
-|---|---|
-| `torch.cuda.is_available()` is False | install the CUDA build of PyTorch (the command in Section 2.3) and check `nvidia-smi`; on Colab, choose a GPU runtime |
-| gsplat compile fails or hangs | try to use a pre-built wheel; we provide one that works with Colab |
-| gsplat compile error mentioning the CUDA version | the CUDA toolkit's major version must equal PyTorch's (`torch.version.cuda`): install a matching toolkit and `export CUDA_HOME=/usr/local/cuda-12.8` (or wherever it is) |
-| Colab: "This runtime has Python 3.13 ..." or a long compile | the precompiled gsplat is for runtime version 2026.07: Runtime → Change runtime type → Runtime version, then run the notebook again from the top |
-| Colab: "the code folder was not found" | check that the folder `code` is in your Drive folder `gs-mini-project` (and that `DRIVE` in the first code cell names that folder) |
-| CUDA out of memory | close other GPU programs |
-| the depth-model download fails (Part 2, optional) | check internet access to huggingface.co; set `HF_HOME` to a folder with space (the models are about 1.3 GB each) |
-| `NOT IMPLEMENTED YET: complete the TODO in ...` | you have not completed that function yet; the message names the file and the function; run the part's check script |
+| problem                                                     | remedy                                                                                                                                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `torch.cuda.is_available()` is False                        | install the CUDA build of PyTorch (the command in Section 2.3) and check `nvidia-smi`; on Colab, choose a GPU runtime                                                    |
+| gsplat compile fails or hangs                               | try to use a pre-built wheel; we provide one that works with Colab                                                                                                       |
+| gsplat compile error mentioning the CUDA version            | the CUDA toolkit's major version must equal PyTorch's (`torch.version.cuda`): install a matching toolkit and `export CUDA_HOME=/usr/local/cuda-12.8` (or wherever it is) |
+| Colab: "This runtime has Python 3.13 ..." or a long compile | the precompiled gsplat is for runtime version 2026.07: Runtime → Change runtime type → Runtime version, then run the notebook again from the top                         |
+| Colab: "the code folder was not found"                      | check that the folder `code` is in your Drive folder `gs-mini-project` (and that `DRIVE` in the first code cell names that folder)                                       |
+| CUDA out of memory                                          | close other GPU programs                                                                                                                                                 |
+| the depth-model download fails (Part 2, optional)           | check internet access to huggingface.co; set `HF_HOME` to a folder with space (the models are about 1.3 GB each)                                                         |
+| `NOT IMPLEMENTED YET: complete the TODO in ...`             | you have not completed that function yet; the message names the file and the function; run the part's check script                                                       |
 
 ## 11. Appendix
 
@@ -420,12 +427,12 @@ Optional per-frame data (depth maps and so on) lives in `<scene>/<kind>/<name>.n
 
 ### 11.2 Splits
 
-| part | scene | images | splits (number of frames) |
-|---|---|---|---|
-| 1 | `part1_garden` | 185 at about 1297×840 | `train` 161, `val` 24 (every 8th) |
-| 2 | `part2_room` | 311 at 779×519 | `train` 12, `val` 39, `train_dense` 272 (only for upper-bound experiments) |
-| 3 | `part3_wanderland` | 766 at 800×800 | `train` 693, `val_offtraj` 73 (a different trajectory) |
-| 4 | `part4_robot` | 381 at 960×540 | `train_front` 249, `val_pass2` 132 |
+| part | scene              | images                | splits (number of frames)                                                  |
+| ---- | ------------------ | --------------------- | -------------------------------------------------------------------------- |
+| 1    | `part1_garden`     | 185 at about 1297×840 | `train` 161, `val` 24 (every 8th)                                          |
+| 2    | `part2_room`       | 311 at 779×519        | `train` 12, `val` 39, `train_dense` 272 (only for upper-bound experiments) |
+| 3    | `part3_wanderland` | 766 at 800×800        | `train` 693, `val_offtraj` 73 (a different trajectory)                     |
+| 4    | `part4_robot`      | 381 at 960×540        | `train_front` 249, `val_pass2` 132                                         |
 
 ### 11.3 Data sources, licences and citations
 
