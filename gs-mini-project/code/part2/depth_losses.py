@@ -59,5 +59,18 @@ def l1_inverse_depth_loss(render_depth, alpha, target_inv_depth, mask=None):
 
     Hint: there are several divisions in this function; clamping (`tensor.clamp(min=...)`) avoids dividing by 0.
     """
-    # TODO: write your implementation here (see the docstring above)
-    raise NotImplementedError("TODO")
+
+    alpha_clamped = alpha.clamp(min=1e-6)  # Avoid division by zero
+    expected_depth = render_depth / alpha_clamped
+    rendered_inv_depth = 1.0 / expected_depth.clamp(min=1e-6)
+    error = (rendered_inv_depth - target_inv_depth).abs()
+
+    if mask is not None:
+        error = error[mask]
+    return error.mean()
+    
+
+
+
+
+
